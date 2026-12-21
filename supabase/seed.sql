@@ -2,7 +2,7 @@
 -- Local development seed. Runs after the migrations on `npx supabase db reset`.
 -- LOCAL ONLY: `db push` never runs this file, so none of it reaches production.
 --
--- Log in with:  test@workedup.dev / password123
+-- Log in with:  dev@dev / abc123
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -23,9 +23,9 @@ insert into auth.users (
   '00000000-0000-4000-8000-000000000001',
   'authenticated',
   'authenticated',
-  'test@workedup.dev',
+  'dev@dev',
   -- bcrypt hash, the same format Auth stores; it checks logins against this.
-  extensions.crypt('password123', extensions.gen_salt('bf')),
+  extensions.crypt('abc123', extensions.gen_salt('bf')),
   now(),  -- already confirmed, so no email link is needed
   '{"provider": "email", "providers": ["email"]}',
   '{"display_name": "Test User"}',  -- handle_new_user() copies this into profiles
@@ -37,7 +37,7 @@ insert into auth.identities (provider_id, user_id, identity_data, provider, crea
 values (
   '00000000-0000-4000-8000-000000000001',
   '00000000-0000-4000-8000-000000000001',
-  '{"sub": "00000000-0000-4000-8000-000000000001", "email": "test@workedup.dev", "email_verified": true}',
+  '{"sub": "00000000-0000-4000-8000-000000000001", "email": "dev@dev", "email_verified": true}',
   'email',
   now(), now()
 );

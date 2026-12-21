@@ -67,7 +67,7 @@ Week 1 (foundations), as of 21 Dec 2026:
 - [x] Initial migration with RLS and `start_session`
 - [x] Vite + React + TS + Tailwind scaffold, README, MIT licence
 - [x] Supabase CLI + local stack; typed supabase-js client in `src/lib/supabase.ts`
-- [x] `supabase/seed.sql`: confirmed test user (`test@workedup.dev` / `password123`), 9 exercises, 2 templates
+- [x] `supabase/seed.sql`: confirmed test user (`dev@dev` / `abc123`), 9 exercises, 2 templates
 - [x] Vercel deploy (`workedup.vercel.app`) + cloud Supabase project `workedup-sg` (Singapore)
 - [x] GitHub Actions CI: lint, type-check, build on every push and PR
 - [x] Email/password auth (FR1); profile row created on sign-up (FR2, kg/lb editing still to do)
