@@ -1,0 +1,27 @@
+import { createBrowserRouter, Navigate } from 'react-router'
+import { AppLayout } from './components/AppLayout'
+import { LoginRoute } from './features/auth/LoginRoute'
+import { RequireAuth } from './features/auth/RequireAuth'
+import { HistoryPage } from './features/history/HistoryPage'
+import { ProfilePage } from './features/profile/ProfilePage'
+import { WorkoutsPage } from './features/workouts/WorkoutsPage'
+
+export const router = createBrowserRouter([
+  { path: '/login', element: <LoginRoute /> },
+  {
+    // A "layout route" with no path: it guards everything nested inside it.
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <WorkoutsPage /> },
+          { path: 'history', element: <HistoryPage /> },
+          { path: 'profile', element: <ProfilePage /> },
+        ],
+      },
+    ],
+  },
+  // Unknown URLs go home (and from there to /login if logged out).
+  { path: '*', element: <Navigate to="/" replace /> },
+])
