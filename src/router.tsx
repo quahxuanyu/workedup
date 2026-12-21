@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { LoginRoute } from './features/auth/LoginRoute'
 import { RequireAuth } from './features/auth/RequireAuth'
+import { ExercisesPage } from './features/exercises/ExercisesPage'
 import { HistoryPage } from './features/history/HistoryPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { WorkoutsPage } from './features/workouts/WorkoutsPage'
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <WorkoutsPage /> },
+          { path: 'exercises', element: <ExercisesPage /> },
           { path: 'history', element: <HistoryPage /> },
           { path: 'profile', element: <ProfilePage /> },
         ],

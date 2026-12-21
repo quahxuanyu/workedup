@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { SegmentedControl } from '../../components/SegmentedControl'
 import { errorMessage } from '../../lib/errorMessage'
 import { type Profile, useUpdateProfile } from './useProfile'
 
@@ -50,32 +51,15 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         />
       </label>
 
-      <fieldset>
-        <legend className="text-sm font-medium text-zinc-300">Weight unit</legend>
-        {/* Real radio inputs, visually hidden, so keyboard and screen readers work as normal. */}
-        <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-zinc-900 p-1">
-          {units.map(({ value, label }) => (
-            <label
-              key={value}
-              className="flex h-11 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-zinc-400 transition has-checked:bg-zinc-700 has-checked:text-zinc-100 has-focus-visible:ring-2 has-focus-visible:ring-brand"
-            >
-              <input
-                type="radio"
-                name="weight_unit"
-                value={value}
-                checked={weightUnit === value}
-                disabled={update.isPending}
-                onChange={() => edit(() => setWeightUnit(value))}
-                className="sr-only"
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-        <p className="mt-2 text-sm text-zinc-400">
-          Changing this doesn't convert weights you've already entered.
-        </p>
-      </fieldset>
+      <SegmentedControl
+        name="weight_unit"
+        legend="Weight unit"
+        options={units}
+        value={weightUnit}
+        onChange={(value) => edit(() => setWeightUnit(value))}
+        disabled={update.isPending}
+        hint="Changing this doesn't convert weights you've already entered."
+      />
 
       {update.isError && (
         <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
