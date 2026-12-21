@@ -61,14 +61,18 @@ Key decisions, do not undo without asking:
 
 ## Status
 
-Week 1 (foundations), as of 15 Dec 2026:
+Week 1 (foundations), as of 21 Dec 2026:
 - [x] Requirements and proposal (`docs/proposal.md`)
 - [x] ERD (`docs/diagrams/workedup-erd.drawio`)
-- [x] Initial migration with RLS and `start_session` (tested on Postgres 16)
+- [x] Initial migration with RLS and `start_session`
 - [x] Vite + React + TS + Tailwind scaffold, README, MIT licence
-- [ ] `supabase/seed.sql` with sample exercises and a template
-- [ ] Supabase CLI init + local stack running; supabase-js client in `src/lib/supabase.ts`
-- [ ] Vercel deploy + cloud Supabase project linked
-- [ ] GitHub Actions CI (lint, type-check, build)
+- [x] Supabase CLI + local stack; typed supabase-js client in `src/lib/supabase.ts`
+- [x] `supabase/seed.sql`: confirmed test user (`dev@dev` / `abc123`), 9 exercises, 2 templates
+- [x] Vercel deploy (`workedup.vercel.app`) + cloud Supabase project `workedup-sg` (Singapore)
+- [x] GitHub Actions CI: lint, type-check, build on every push and PR
+- [x] Email/password auth (FR1); profile row created on sign-up (FR2, kg/lb editing still to do)
+- [x] App shell: React Router, protected routes, bottom tabs / sidebar, TanStack Query
+- [ ] RLS test (user B can't read or change user A's rows), run in CI
+- [ ] Fix: deleting a user fails when their exercises are used in a template (`on delete restrict` fires during the cascade)
 - [ ] Figma wireframes
 - [ ] ADRs 001–005 (see "Key design decisions" in the proposal)
