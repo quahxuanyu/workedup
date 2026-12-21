@@ -47,7 +47,7 @@ export function AuthScreen() {
       setMode('login')
       setNotice(`Check ${email} for a confirmation link, then log in.`)
     }
-    // Otherwise there's nothing to do: useSession hears SIGNED_IN and App swaps the screen.
+    // Otherwise there's nothing to do: SessionProvider hears SIGNED_IN and LoginRoute redirects.
   }
 
   return (
