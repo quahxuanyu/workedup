@@ -5,6 +5,7 @@ import { RequireAuth } from './features/auth/RequireAuth'
 import { ExercisesPage } from './features/exercises/ExercisesPage'
 import { HistoryPage } from './features/history/HistoryPage'
 import { ProfilePage } from './features/profile/ProfilePage'
+import { EditTemplatePage, NewTemplatePage } from './features/templates/TemplateEditorPage'
 import { WorkoutsPage } from './features/workouts/WorkoutsPage'
 
 export const router = createBrowserRouter([
@@ -18,6 +19,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <WorkoutsPage /> },
           { path: 'exercises', element: <ExercisesPage /> },
+          { path: 'templates/new', element: <NewTemplatePage /> },
+          { path: 'templates/:id', element: <EditTemplatePage /> },
           { path: 'history', element: <HistoryPage /> },
           { path: 'profile', element: <ProfilePage /> },
         ],
