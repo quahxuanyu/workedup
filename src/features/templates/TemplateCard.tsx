@@ -2,13 +2,23 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { OfflineNote } from '../../components/OfflineNote'
 import { uuid } from '../../lib/uuid'
+import { StartWorkoutButton } from '../session/StartWorkoutButton'
 import { templateErrorMessage } from './templateErrorMessage'
 import { type TemplateSummary, useDeleteTemplate, useDuplicateTemplate } from './useTemplates'
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** A template in the Workouts list: opens the editor, with a ⋯ menu for duplicate and delete. */
-export function TemplateCard({ template }: { template: TemplateSummary }) {
+/**
+ * A template in the Workouts list: opens the editor, starts a workout, and has a ⋯ menu
+ * for duplicate and delete. showStart is false while a workout is already in progress.
+ */
+export function TemplateCard({
+  template,
+  showStart,
+}: {
+  template: TemplateSummary
+  showStart: boolean
+}) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const duplicate = useDuplicateTemplate()
@@ -46,6 +56,8 @@ export function TemplateCard({ template }: { template: TemplateSummary }) {
           ⋯
         </button>
       </div>
+
+      {showStart && <StartWorkoutButton templateId={template.id} templateName={template.name} />}
 
       {menuOpen && (
         <div className="flex flex-col gap-2 border-t border-zinc-800 p-3">

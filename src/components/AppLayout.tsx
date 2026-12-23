@@ -1,10 +1,11 @@
 import { Link, Outlet, useLocation } from 'react-router'
+import { useWarnIfUnsaved } from '../features/session/useWarnIfUnsaved'
 import { DumbbellIcon, HistoryIcon, ProfileIcon } from './NavIcons'
 
-// sections: the paths each tab "owns". Exercises and the template editor are reached
-// from the Workouts tab, so Workouts stays highlighted there too.
+// sections: the paths each tab "owns". The live workout, exercises and the template
+// editor are reached from the Workouts tab, so Workouts stays highlighted there too.
 const navItems = [
-  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/exercises', '/templates'] },
+  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/workout', '/exercises', '/templates'] },
   { to: '/history', label: 'History', Icon: HistoryIcon, sections: ['/history'] },
   { to: '/profile', label: 'Profile', Icon: ProfileIcon, sections: ['/profile'] },
 ]
@@ -22,6 +23,7 @@ function isInSection(pathname: string, sections: string[]) {
  */
 export function AppLayout() {
   const { pathname } = useLocation()
+  useWarnIfUnsaved()
 
   return (
     <div className="min-h-full md:flex">

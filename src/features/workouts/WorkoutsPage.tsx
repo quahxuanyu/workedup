@@ -3,6 +3,8 @@ import { PageHeader } from '../../components/PageHeader'
 import { errorBoxClass } from '../../components/formStyles'
 import { errorMessage } from '../../lib/errorMessage'
 import { useExercises } from '../exercises/useExercises'
+import { ResumeBanner } from '../session/ResumeBanner'
+import { useActiveWorkout } from '../session/useActiveWorkout'
 import { TemplateCard } from '../templates/TemplateCard'
 import { useTemplates } from '../templates/useTemplates'
 
@@ -10,10 +12,13 @@ export function WorkoutsPage() {
   const templates = useTemplates()
   // Same query key as the Exercises page, so both share one cached list.
   const exercises = useExercises()
+  const active = useActiveWorkout()
 
   return (
     <>
       <PageHeader title="Workouts" description="Pick a routine and start training." />
+
+      {active.data && <ResumeBanner workout={active.data} />}
 
       <section aria-label="Your templates" className="mt-8">
         {templates.isPending && (
@@ -38,7 +43,13 @@ export function WorkoutsPage() {
           ) : (
             <ul className="flex flex-col gap-3">
               {templates.data.map((t) => (
-                <TemplateCard key={t.id} template={t} />
+                <TemplateCard
+                  key={t.id}
+                  template={t}
+                  // If the check itself failed, still offer Start: the database
+                  // refuses a second workout and we open the running one instead.
+                  showStart={!active.isPending && !active.data}
+                />
               ))}
             </ul>
           ))}
