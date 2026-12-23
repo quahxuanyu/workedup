@@ -181,7 +181,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "start_session":
+            "save_template":
+{ Args: { "p_template": Json }; Returns: string
+                           },
+"start_session":
 { Args: { "p_template_id": string }; Returns: string
                            }
           }

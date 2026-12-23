@@ -1,10 +1,10 @@
 import { Link, Outlet, useLocation } from 'react-router'
 import { DumbbellIcon, HistoryIcon, ProfileIcon } from './NavIcons'
 
-// sections: the paths each tab "owns". Exercises is reached from the Workouts tab,
-// so Workouts stays highlighted there too.
+// sections: the paths each tab "owns". Exercises and the template editor are reached
+// from the Workouts tab, so Workouts stays highlighted there too.
 const navItems = [
-  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/exercises'] },
+  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/exercises', '/templates'] },
   { to: '/history', label: 'History', Icon: HistoryIcon, sections: ['/history'] },
   { to: '/profile', label: 'Profile', Icon: ProfileIcon, sections: ['/profile'] },
 ]
