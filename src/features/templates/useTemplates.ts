@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
+import { isUuid } from '../../lib/uuid'
 import { useUserId } from '../auth/useUserId'
 import type { ExerciseType } from '../exercises/exerciseTypes'
 
@@ -101,15 +102,13 @@ async function fetchTemplate(id: string): Promise<Template | null> {
   }
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 export function useTemplate(id: string) {
   const userId = useUserId()
   return useQuery({
     queryKey: templateKeys.detail(userId, id),
     // A malformed id in the URL can't match any template, and Postgres would reject it
     // with an error. Treat it as "not found" without asking the server.
-    queryFn: () => (UUID.test(id) ? fetchTemplate(id) : null),
+    queryFn: () => (isUuid(id) ? fetchTemplate(id) : null),
   })
 }
 

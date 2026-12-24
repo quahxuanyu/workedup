@@ -29,3 +29,20 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+
+  # Runs the SQL tests in supabase/tests against a fresh database built from the migrations.
+  # A separate job, so it runs alongside the checks above instead of after them.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci # includes the Supabase CLI, at the version in package-lock.json
+      - run: npx supabase db start # Postgres only; the tests don't need the rest
+      - run: npx supabase test db

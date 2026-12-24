@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout'
 import { LoginRoute } from './features/auth/LoginRoute'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { ExercisesPage } from './features/exercises/ExercisesPage'
+import { HistoryDetailPage } from './features/history/HistoryDetailPage'
 import { HistoryPage } from './features/history/HistoryPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { WorkoutPage } from './features/session/WorkoutPage'
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
           { path: 'templates/new', element: <NewTemplatePage /> },
           { path: 'templates/:id', element: <EditTemplatePage /> },
           { path: 'history', element: <HistoryPage /> },
+          { path: 'history/:id', element: <HistoryDetailPage /> },
           { path: 'profile', element: <ProfilePage /> },
         ],
       },
