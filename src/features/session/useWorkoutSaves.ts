@@ -184,6 +184,8 @@ export function useEndWorkout() {
     onSuccess: async () => {
       await cache.cancelRefetch()
       cache.clear()
+      // The workout that just ended belongs in History now, so its list must reload.
+      void queryClient.invalidateQueries({ queryKey: sessionKeys.history(cache.userId) })
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: sessionKeys.active(cache.userId) }),
   })

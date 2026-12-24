@@ -1,3 +1,8 @@
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Postgres rejects a malformed id with an error, so check ids that come from the URL first. */
+export const isUuid = (id: string) => UUID.test(id)
+
 /**
  * A random UUID v4, made on the device. crypto.randomUUID() only exists on https and
  * localhost, so testing on a phone over plain http (npm run dev -- --host) would break

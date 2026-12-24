@@ -6,6 +6,8 @@ import { sortSets, type Workout } from './workout'
 
 export const sessionKeys = {
   active: (userId: string) => ['sessions', userId, 'active'] as const,
+  history: (userId: string) => ['sessions', userId, 'history'] as const,
+  historyDetail: (userId: string, id: string) => ['sessions', userId, 'history', id] as const,
   /** Mutation key shared by every save to the live workout (ticks, added sets, ending). */
   saves: (userId: string) => ['session-save', userId] as const,
 }
