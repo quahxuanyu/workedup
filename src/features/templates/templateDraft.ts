@@ -1,4 +1,5 @@
 import { uuid } from '../../lib/uuid'
+import { fromKg, toKg, type WeightUnit } from '../../lib/weight'
 import type { Exercise } from '../exercises/useExercises'
 import type { ExerciseType } from '../exercises/exerciseTypes'
 import type { SaveTemplatePayload, Template, TemplateSet } from './useTemplates'
@@ -10,7 +11,14 @@ import type { SaveTemplatePayload, Template, TemplateSet } from './useTemplates'
 // `key` is a client-only id so React can track rows while they move around.
 // ---------------------------------------------------------------------------
 
-export type DraftSet = { key: string; reps: string; weight: string; seconds: string }
+export type DraftSet = {
+  key: string
+  reps: string
+  weight: string // in the draft's unit
+  seconds: string
+  /** The stored weight and how it was shown, so an untouched weight is saved back exactly. */
+  loaded?: { kg: number; text: string }
+}
 
 export type DraftExercise = {
   key: string
@@ -20,7 +28,14 @@ export type DraftExercise = {
   sets: DraftSet[]
 }
 
-export type Draft = { id: string; name: string; notes: string; exercises: DraftExercise[] }
+export type Draft = {
+  id: string
+  name: string
+  notes: string
+  /** The unit weights are typed in. Fixed when the editor opens, so it can't change mid-edit. */
+  unit: WeightUnit
+  exercises: DraftExercise[]
+}
 
 export type DraftAction =
   | { type: 'setName'; name: string }
@@ -46,27 +61,33 @@ const firstSet = (type: ExerciseType): DraftSet => ({
   seconds: type === 'timed' ? '30' : '',
 })
 
-export function emptyDraft(): Draft {
-  return { id: uuid(), name: '', notes: '', exercises: [] }
+export function emptyDraft(unit: WeightUnit): Draft {
+  return { id: uuid(), name: '', notes: '', unit, exercises: [] }
 }
 
-export function draftFromTemplate(template: Template): Draft {
+export function draftFromTemplate(template: Template, unit: WeightUnit): Draft {
   const str = (n: number | null) => (n === null ? '' : String(n))
   return {
     id: template.id,
     name: template.name,
     notes: template.notes ?? '',
+    unit,
     exercises: template.exercises.map((e) => ({
       key: uuid(),
       exerciseId: e.exerciseId,
       name: e.name,
       type: e.type,
-      sets: e.sets.map((s) => ({
-        key: uuid(),
-        reps: str(s.target_reps),
-        weight: str(s.target_weight),
-        seconds: str(s.target_seconds),
-      })),
+      sets: e.sets.map((s) => {
+        const kg = s.target_weight
+        const weight = kg === null ? '' : String(fromKg(kg, unit))
+        return {
+          key: uuid(),
+          reps: str(s.target_reps),
+          weight,
+          seconds: str(s.target_seconds),
+          loaded: kg === null ? undefined : { kg, text: weight },
+        }
+      }),
     })),
   }
 }
@@ -175,6 +196,16 @@ export function draftProblems(draft: Draft): string[] {
   return problems
 }
 
+/**
+ * The weight to store, in kg. If it still reads as it did when loaded, send the original
+ * back: 60 kg shown as 132.3 lb would otherwise return as 60.01 kg.
+ */
+function weightInKg(set: DraftSet, unit: WeightUnit): number | null {
+  if (set.loaded && set.weight.trim() === set.loaded.text) return set.loaded.kg
+  const weight = parseWeight(set.weight)
+  return weight === null ? null : toKg(weight, unit)
+}
+
 /** Convert a valid draft into the JSON save_template() takes. */
 export function toPayload(draft: Draft): SaveTemplatePayload {
   return {
@@ -186,7 +217,7 @@ export function toPayload(draft: Draft): SaveTemplatePayload {
       sets: e.sets.map(
         (s): TemplateSet => ({
           target_reps: e.type === 'timed' ? null : parseCount(s.reps),
-          target_weight: e.type === 'weighted' && s.weight.trim() ? parseWeight(s.weight) : null,
+          target_weight: e.type === 'weighted' ? weightInKg(s, draft.unit) : null,
           target_seconds: e.type === 'timed' ? parseCount(s.seconds) : null,
         }),
       ),

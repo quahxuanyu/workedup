@@ -71,7 +71,7 @@ export function WorkoutsPage() {
           <span className="block text-sm text-zinc-400">
             {exercises.isSuccess
               ? `${exercises.data.length} exercise${exercises.data.length === 1 ? '' : 's'}`
-              : 'Add and manage your exercises'}
+              : 'Browse all exercises'}
           </span>
         </span>
         <span aria-hidden="true" className="text-xl text-zinc-500">

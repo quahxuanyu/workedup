@@ -15,13 +15,14 @@ select plan(11);
 insert into auth.users (id, email)
 values ('10000000-0000-4000-8000-000000000001', 'history-test@example.com');
 
--- From here on, act as that user through RLS, exactly as the app does.
+-- Exercises are shared and only an admin can add them. Names differ from the catalogue's.
+insert into public.exercises (id, name, type) values
+  ('10000000-0000-4000-8000-0000000000e1', 'Test Press', 'weighted'),
+  ('10000000-0000-4000-8000-0000000000e2', 'Test Hold', 'timed');
+
+-- From here on, act as the user through RLS, exactly as the app does.
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "10000000-0000-4000-8000-000000000001", "role": "authenticated"}';
-
-insert into public.exercises (id, name, type) values
-  ('10000000-0000-4000-8000-0000000000e1', 'Bench Press', 'weighted'),
-  ('10000000-0000-4000-8000-0000000000e2', 'Plank', 'timed');
 
 select public.save_template('{
   "id": "10000000-0000-4000-8000-0000000000a1", "name": "Push day", "notes": null,
@@ -69,12 +70,14 @@ select set_eq('select * from pg_temp.history', 'select * from before_changes',
   'editing the template leaves the session unchanged');
 
 -- ---------------------------------------------------------------------
--- Rename an exercise
+-- Rename an exercise (as an admin, the only one who can)
 -- ---------------------------------------------------------------------
-update public.exercises set name = 'Flat Bench' where id = '10000000-0000-4000-8000-0000000000e1';
+reset role;
+update public.exercises set name = 'Renamed Press' where id = '10000000-0000-4000-8000-0000000000e1';
 
 select is((select name from public.exercises where id = '10000000-0000-4000-8000-0000000000e1'),
-  'Flat Bench', 'the exercise really was renamed');
+  'Renamed Press', 'the exercise really was renamed');
+set local role authenticated;
 select set_eq('select * from pg_temp.history', 'select * from before_changes',
   'renaming an exercise leaves the session unchanged');
 
@@ -89,9 +92,12 @@ select set_eq('select * from pg_temp.history', 'select * from before_changes',
 select is((select template_id from public.workout_sessions), null,
   'the session just loses its link to the template');
 
-delete from public.exercises;
+reset role;
+delete from public.exercises where id::text like '10000000-%';
 
-select is_empty('select 1 from public.exercises', 'the exercises really were deleted');
+select is_empty($$select 1 from public.exercises where id::text like '10000000-%'$$,
+  'the exercises really were deleted');
+set local role authenticated;
 select set_eq('select * from pg_temp.history', 'select * from before_changes',
   'deleting the exercises leaves the session unchanged');
 

@@ -25,23 +25,17 @@ export type Database = {
           Tables: {
             "exercises": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"type": Database["public"]['Enums']["exercise_type"],"user_id": string
+                    "created_at": string,"id": string,"image_credit": string | null,"image_path": string | null,"name": string,"type": Database["public"]['Enums']["exercise_type"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"type"?: Database["public"]['Enums']["exercise_type"],"user_id"?: string
+                    "created_at"?: string,"id"?: string,"image_credit"?: string | null,"image_path"?: string | null,"name": string,"type"?: Database["public"]['Enums']["exercise_type"]
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"type"?: Database["public"]['Enums']["exercise_type"],"user_id"?: string
+                    "created_at"?: string,"id"?: string,"image_credit"?: string | null,"image_path"?: string | null,"name"?: string,"type"?: Database["public"]['Enums']["exercise_type"]
                   }
                   Relationships: [
-                    {
-      foreignKeyName: "exercises_user_id_fkey"
-      columns: ["user_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
+                    
                   ]
                 },"profiles": {
                   Row: {

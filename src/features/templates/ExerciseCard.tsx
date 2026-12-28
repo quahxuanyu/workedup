@@ -1,5 +1,7 @@
 import type { Dispatch } from 'react'
+import { ExerciseImage } from '../exercises/ExerciseImage'
 import { exerciseTypeLabel } from '../exercises/exerciseTypes'
+import { useExercises } from '../exercises/useExercises'
 import { type DraftAction, type DraftExercise, setErrors } from './templateDraft'
 
 type Props = {
@@ -17,6 +19,8 @@ const iconButton =
 /** One exercise in the template: move controls, its sets, and add set / remove exercise. */
 export function ExerciseCard({ exercise, index, count, weightUnit, showErrors, dispatch }: Props) {
   const { key, name, type, sets } = exercise
+  // Looked up in the cached catalogue rather than copied into the draft: it's never saved.
+  const imagePath = useExercises().data?.find((e) => e.id === exercise.exerciseId)?.image_path
   // Columns depend on the type: weighted = reps + weight, bodyweight = reps, timed = seconds.
   const fields =
     type === 'weighted'
@@ -29,9 +33,13 @@ export function ExerciseCard({ exercise, index, count, weightUnit, showErrors, d
   return (
     <li className="rounded-2xl bg-zinc-900 p-3">
       <div className="flex items-center gap-2">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-zinc-300">
-          {index + 1}
-        </span>
+        {/* The number sits on the picture's corner, which leaves room for the name at 360 px. */}
+        <div className="relative shrink-0">
+          <ExerciseImage path={imagePath} className="size-14" />
+          <span className="absolute -top-1.5 -left-1.5 flex size-6 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-zinc-100 ring-2 ring-zinc-900">
+            {index + 1}
+          </span>
+        </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold break-words">{name}</h3>
           <p className="text-xs text-zinc-400">{exerciseTypeLabel(type)}</p>

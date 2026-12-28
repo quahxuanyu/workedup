@@ -2,7 +2,6 @@ import { type FormEvent, useEffect, useMemo, useReducer, useRef, useState } from
 import { Link, useBlocker, useNavigate } from 'react-router'
 import { OfflineNote } from '../../components/OfflineNote'
 import { errorBoxClass, inputClass, primaryButtonClass } from '../../components/formStyles'
-import { useProfile } from '../profile/useProfile'
 import { ExerciseCard } from './ExerciseCard'
 import { ExercisePicker } from './ExercisePicker'
 import { type Draft, draftProblems, draftReducer, isDirty, toPayload } from './templateDraft'
@@ -20,7 +19,6 @@ export function TemplateEditor({ initial, isNew }: { initial: Draft; isNew: bool
   const leavingAfterSave = useRef(false)
   const save = useSaveTemplate()
   const navigate = useNavigate()
-  const weightUnit = useProfile().data?.weight_unit ?? 'kg'
 
   const dirty = isDirty(draft, baseline)
   const problems = draftProblems(draft)
@@ -136,7 +134,7 @@ export function TemplateEditor({ initial, isNew }: { initial: Draft; isNew: bool
                 exercise={exercise}
                 index={i}
                 count={draft.exercises.length}
-                weightUnit={weightUnit}
+                weightUnit={draft.unit}
                 showErrors={showProblems}
                 dispatch={dispatch}
               />

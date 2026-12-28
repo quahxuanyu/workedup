@@ -44,24 +44,7 @@ values (
 
 -- The on_auth_user_created trigger has now created the matching profiles row.
 
--- ---------------------------------------------------------------------
--- Exercise library
--- The seed runs as an admin with no logged-in user, so auth.uid() is null and
--- user_id has to be given explicitly.
--- ---------------------------------------------------------------------
-insert into public.exercises (user_id, name, type)
-select '00000000-0000-4000-8000-000000000001', name, type::public.exercise_type
-from (values
-  ('Bench Press',          'weighted'),
-  ('Overhead Press',       'weighted'),
-  ('Incline Dumbbell Press', 'weighted'),
-  ('Tricep Dips',          'bodyweight'),
-  ('Push-up',              'bodyweight'),
-  ('Back Squat',           'weighted'),
-  ('Romanian Deadlift',    'weighted'),
-  ('Walking Lunge',        'bodyweight'),
-  ('Plank',                'timed')
-) as e(name, type);
+-- Exercises aren't seeded here: the shared catalogue is created by the migrations.
 
 -- ---------------------------------------------------------------------
 -- Templates
@@ -73,7 +56,7 @@ insert into public.workout_templates (id, user_id, name, notes) values
    'Leg day', 'Squat focus');
 
 -- One row per exercise in a template: its position, and the sets to create.
--- Exercises are looked up by name, which is unique per user.
+-- Exercises are looked up by name, which is unique. Weights are in kg.
 create temporary table seed_plan (
   template_id uuid, position int, exercise text,
   sets int, reps int, weight numeric, seconds int
@@ -81,22 +64,21 @@ create temporary table seed_plan (
 
 insert into seed_plan values
   -- Push day
-  ('00000000-0000-4000-8000-0000000000a1', 0, 'Bench Press',            4, 8,    60,   null),
-  ('00000000-0000-4000-8000-0000000000a1', 1, 'Overhead Press',         3, 8,    40,   null),
+  ('00000000-0000-4000-8000-0000000000a1', 0, 'Dumbbell Bench Press', 4, 8,    20,   null),
+  ('00000000-0000-4000-8000-0000000000a1', 1, 'Dumbbell Shoulder Press', 3, 8,    14,   null),
   ('00000000-0000-4000-8000-0000000000a1', 2, 'Incline Dumbbell Press', 3, 10,   22.5, null),
   ('00000000-0000-4000-8000-0000000000a1', 3, 'Tricep Dips',            3, 12,   null, null),
   ('00000000-0000-4000-8000-0000000000a1', 4, 'Push-up',                2, 15,   null, null),
   -- Leg day
-  ('00000000-0000-4000-8000-0000000000a2', 0, 'Back Squat',             5, 5,    80,   null),
-  ('00000000-0000-4000-8000-0000000000a2', 1, 'Romanian Deadlift',      3, 10,   60,   null),
-  ('00000000-0000-4000-8000-0000000000a2', 2, 'Walking Lunge',          3, 12,   null, null),
+  ('00000000-0000-4000-8000-0000000000a2', 0, 'Dumbbell Squat', 5, 5,    16,   null),
+  ('00000000-0000-4000-8000-0000000000a2', 1, 'Dumbbell Romanian Deadlift', 3, 10,   18,   null),
+  ('00000000-0000-4000-8000-0000000000a2', 2, 'Dumbbell Lunge', 3, 12, 10, null),
   ('00000000-0000-4000-8000-0000000000a2', 3, 'Plank',                  3, null, null, 45);
 
 insert into public.template_exercises (template_id, exercise_id, position)
 select p.template_id, e.id, p.position
 from seed_plan p
-join public.exercises e
-  on e.name = p.exercise and e.user_id = '00000000-0000-4000-8000-000000000001';
+join public.exercises e on e.name = p.exercise;
 
 -- generate_series makes set_number 1..sets for each exercise, all with the same targets.
 insert into public.template_sets (template_exercise_id, set_number, target_reps, target_weight, target_seconds)

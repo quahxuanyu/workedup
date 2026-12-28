@@ -22,7 +22,9 @@ supabase start         # local Postgres + Auth + Studio in Docker
 supabase db reset      # rebuild local DB from migrations + seed
 supabase migration new <name>
 supabase gen types typescript --local > src/lib/database.types.ts
-supabase db push       # apply migrations to the cloud project (release step only)
+supabase test db       # SQL tests in supabase/tests (also: npm run test:db)
+supabase db push --remote       # apply migrations to the cloud project (release step only; without --remote it targets local)
+supabase seed buckets  # upload supabase/exercise-images to local Storage (--remote for cloud, release step only)
 ```
 
 ## Environments
@@ -42,6 +44,8 @@ Key decisions, do not undo without asking:
 - **One in-progress session per user**, enforced by a partial unique index.
 - **RLS on every table.** Tables with `user_id` use `user_id = (select auth.uid())`; child tables check ownership through their parent. Any new table needs RLS policies in the same migration.
 - **IDs are UUIDs** so the client can create rows offline.
+- **Exercises are one shared, read-only catalogue.** No `user_id`; RLS lets any logged-in user read and nobody write. The owner adds them in the Supabase dashboard. Pictures are in the public `exercise-images` Storage bucket (`image_path`), and Creative Commons ones need an `image_credit`.
+- **Weights are always stored in kg.** Convert only when showing or saving a typed weight (`src/lib/weight.ts`). Never assume a unit while the profile is still loading.
 - Exercises used in a template can't be deleted (`on delete restrict`); history keeps `exercise_name_snapshot`.
 
 ## Conventions
@@ -67,12 +71,12 @@ Week 1 (foundations), as of 21 Dec 2026:
 - [x] Initial migration with RLS and `start_session`
 - [x] Vite + React + TS + Tailwind scaffold, README, MIT licence
 - [x] Supabase CLI + local stack; typed supabase-js client in `src/lib/supabase.ts`
-- [x] `supabase/seed.sql`: confirmed test user (`dev@dev` / `abc123`), 9 exercises, 2 templates
+- [x] `supabase/seed.sql`: confirmed test user (`dev@dev` / `abc123`), 2 templates (exercises come from the migrations)
 - [x] Vercel deploy (`workedup.vercel.app`) + cloud Supabase project `workedup-sg` (Singapore)
 - [x] GitHub Actions CI: lint, type-check, build on every push and PR
 - [x] Email/password auth (FR1); profile row created on sign-up (FR2, kg/lb editing still to do)
 - [x] App shell: React Router, protected routes, bottom tabs / sidebar, TanStack Query
 - [ ] RLS test (user B can't read or change user A's rows), run in CI
-- [ ] Fix: deleting a user fails when their exercises are used in a template (`on delete restrict` fires during the cascade)
+- [x] Fix: deleting a user failed when their exercises were used in a template (exercises no longer belong to users)
 - [ ] Figma wireframes
 - [ ] ADRs 001–005 (see "Key design decisions" in the proposal)

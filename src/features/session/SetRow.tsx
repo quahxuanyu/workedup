@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
+import type { WeightUnit } from '../../lib/weight'
 import { targetText, type WorkoutSet } from './workout'
 
 type Props = {
   set: WorkoutSet
-  weightUnit: string
+  weightUnit: WeightUnit
   isNext: boolean
   disabled: boolean
   onToggle: () => void
