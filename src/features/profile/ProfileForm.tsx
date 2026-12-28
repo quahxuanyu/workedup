@@ -58,7 +58,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         value={weightUnit}
         onChange={(value) => edit(() => setWeightUnit(value))}
         disabled={update.isPending}
-        hint="Changing this doesn't convert weights you've already entered."
+        hint="Weights you've already entered are converted to match."
       />
 
       {update.isError && (

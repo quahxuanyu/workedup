@@ -1,11 +1,11 @@
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useWarnIfUnsaved } from '../features/session/useWarnIfUnsaved'
 import { DumbbellIcon, HistoryIcon, ProfileIcon } from './NavIcons'
 
 // sections: the paths each tab "owns". The live workout, exercises and the template
 // editor are reached from the Workouts tab, so Workouts stays highlighted there too.
 const navItems = [
-  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/workout', '/exercises', '/templates'] },
+  { to: '/', label: 'Workouts', Icon: DumbbellIcon, sections: ['/', '/workout', '/exercises', '/credits', '/templates'] },
   { to: '/history', label: 'History', Icon: HistoryIcon, sections: ['/history'] },
   { to: '/profile', label: 'Profile', Icon: ProfileIcon, sections: ['/profile'] },
 ]
@@ -27,6 +27,8 @@ export function AppLayout() {
 
   return (
     <div className="min-h-full md:flex">
+      {/* New pages open at the top, and Back returns to where you were. */}
+      <ScrollRestoration />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 border-r border-zinc-800 px-4 py-8 md:flex">
         <p className="px-3 text-sm font-medium tracking-wide text-brand uppercase">WorkedUp</p>
         <nav aria-label="Main" className="flex flex-col gap-1">

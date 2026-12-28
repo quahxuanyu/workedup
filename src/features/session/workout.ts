@@ -1,5 +1,7 @@
 // Pure helpers for a live workout: no React, no network.
 
+import { fromKg, type WeightUnit } from '../../lib/weight'
+
 export type WorkoutSet = {
   id: string
   exercise_id: string | null
@@ -65,11 +67,11 @@ export function nextSetId(sets: WorkoutSet[]): string | null {
   return next?.id ?? null
 }
 
-/** "8 reps · 60 kg", "12 reps" or "45 s". */
-export function targetText(set: WorkoutSet, weightUnit: string): string {
+/** "8 reps · 60 kg", "12 reps" or "45 s". Weights are stored in kg and shown in the user's unit. */
+export function targetText(set: WorkoutSet, weightUnit: WeightUnit): string {
   const parts: string[] = []
   if (set.target_reps !== null) parts.push(`${set.target_reps} rep${set.target_reps === 1 ? '' : 's'}`)
-  if (set.target_weight !== null) parts.push(`${set.target_weight} ${weightUnit}`)
+  if (set.target_weight !== null) parts.push(`${fromKg(set.target_weight, weightUnit)} ${weightUnit}`)
   if (set.target_seconds !== null) parts.push(`${set.target_seconds} s`)
   return parts.join(' · ') || 'No target'
 }

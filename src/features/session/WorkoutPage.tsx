@@ -4,6 +4,8 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { errorBoxClass, primaryButtonClass } from '../../components/formStyles'
 import { errorMessage } from '../../lib/errorMessage'
 import { uuid } from '../../lib/uuid'
+import { ExerciseImage } from '../exercises/ExerciseImage'
+import { useExercises } from '../exercises/useExercises'
 import { useProfile } from '../profile/useProfile'
 import { ElapsedTime } from './ElapsedTime'
 import { SetRow } from './SetRow'
@@ -57,6 +59,9 @@ function LiveWorkout({ workout }: { workout: Workout }) {
   const [dialog, setDialog] = useState<'finish' | 'end' | null>(null)
   const [rejected, setRejected] = useState<string | null>(null)
   const weightUnit = useProfile().data?.weight_unit ?? 'kg'
+  const exercises = useExercises()
+  const imageOf = (exercise: WorkoutExercise) =>
+    exercises.data?.find((e) => e.id === exercise.sets[0].exercise_id)?.image_path
   const alreadyRunning = Boolean(useLocation().state?.alreadyRunning)
   const navigate = useNavigate()
 
@@ -162,8 +167,9 @@ function LiveWorkout({ workout }: { workout: Workout }) {
             aria-labelledby={`exercise-${exercise.position}`}
             className="rounded-2xl bg-zinc-900 p-3"
           >
-            <div className="flex items-baseline justify-between gap-3 px-2 pt-1 pb-2">
-              <h2 id={`exercise-${exercise.position}`} className="min-w-0 font-semibold break-words">
+            <div className="flex items-center gap-3 px-1 pb-2">
+              <ExerciseImage path={imageOf(exercise)} className="size-14" />
+              <h2 id={`exercise-${exercise.position}`} className="min-w-0 flex-1 font-semibold break-words">
                 {exercise.name}
               </h2>
               <span className="shrink-0 text-sm text-zinc-400">

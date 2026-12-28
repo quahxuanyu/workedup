@@ -51,7 +51,7 @@ The MVP covers the full loop of plan, train and review for a single user per acc
 | Area | In scope (MVP) | Out of scope (later) |
 | --- | --- | --- |
 | Accounts | Email sign-up and login, profile with kg/lb preference | Social login, account deletion flow |
-| Exercises | User-created exercise library (weighted, bodyweight, timed) | Shared global exercise catalogue, images or videos |
+| Exercises | Shared, read-only exercise catalogue with pictures (weighted, bodyweight, timed), managed by the owner in the database | Exercises created by users, videos |
 | Templates | Create, edit, reorder, duplicate and delete workout templates | Programmes spanning several weeks, progression rules |
 | Live workout | Start from template, tick sets, add or skip a set, finish or end early | Rest timer, supersets, empty ad-hoc workouts, logging actual reps and weight |
 | History | List of past sessions, session detail view | Charts, personal records, volume stats, export |
@@ -81,7 +81,7 @@ Requirements are written as user stories, then broken into numbered functional (
 | --- | --- | --- |
 | FR1 | The system lets a user sign up, log in and log out with email and password | 1 |
 | FR2 | The system stores a profile per user, including the weight unit (kg or lb) | 1 |
-| FR3 | A user can create, rename and delete exercises, each typed as weighted, bodyweight or timed | 2 |
+| FR3 | A user can browse a shared exercise catalogue, each exercise typed as weighted, bodyweight or timed and shown with a picture; only the owner can change it | 2 |
 | FR4 | A user can create, edit, duplicate and delete workout templates | 2 |
 | FR5 | A template holds an ordered list of exercises; each has one or more sets with target reps and an optional target weight | 2 |
 | FR6 | Starting a workout copies the template into a new session with status in progress | 3 |
@@ -170,14 +170,14 @@ Every user-owned table traces back to `profiles`; `session_sets` keeps its own c
 | Table | Key columns | Notes |
 | --- | --- | --- |
 | `profiles` | `id` (PK, FK → `auth.users`), `display_name`, `weight_unit` (`kg` \| `lb`), `created_at` | One row per account, created by a trigger on sign-up |
-| `exercises` | `id`, `user_id`, `name`, `type` (`weighted` \| `bodyweight` \| `timed`), `created_at` | Unique on (`user_id`, `name`) |
+| `exercises` | `id`, `name`, `type` (`weighted` \| `bodyweight` \| `timed`), `image_path`, `image_credit`, `created_at` | Shared by all users; name unique ignoring case; picture file in the `exercise-images` Storage bucket |
 | `workout_templates` | `id`, `user_id`, `name`, `notes`, `created_at`, `updated_at` | A saved routine |
 | `template_exercises` | `id`, `template_id`, `exercise_id`, `position` | Ordered exercises in a template; cascade delete with the template |
 | `template_sets` | `id`, `template_exercise_id`, `set_number`, `target_reps`, `target_weight` (nullable), `target_seconds` (nullable) | Planned sets |
 | `workout_sessions` | `id`, `user_id`, `template_id` (nullable, set null on delete), `name_snapshot`, `status` (`in_progress` \| `completed` \| `ended_early`), `started_at`, `ended_at` | One performed workout |
 | `session_sets` | `id`, `session_id`, `exercise_id` (nullable), `exercise_name_snapshot`, `exercise_position`, `set_number`, `target_reps`, `target_weight`, `completed_at` (nullable) | A set is done when `completed_at` is set |
 
-All ids are UUIDs, so the client can create rows offline without clashing. Weights are stored as `numeric(6,2)` in the user's chosen unit.
+All ids are UUIDs, so the client can create rows offline without clashing. Weights are stored as `numeric(6,2)` in kilograms and converted on screen for users who choose lb.
 
 ### Integrity rules
 
@@ -187,7 +187,7 @@ All ids are UUIDs, so the client can create rows offline without clashing. Weigh
 
 ### Row Level Security
 
-RLS is enabled on every table. Tables with a `user_id` column use the policy `user_id = auth.uid()` for select, insert, update and delete. Child tables (`template_exercises`, `template_sets`, `session_sets`) check ownership through their parent row. Policies are tested with two user accounts, checking that user B gets no rows back from user A's data.
+RLS is enabled on every table. Tables with a `user_id` column use the policy `user_id = auth.uid()` for select, insert, update and delete. Child tables (`template_exercises`, `template_sets`, `session_sets`) check ownership through their parent row. `exercises` is the exception: every logged-in user can read it and nobody can write to it through the API. Policies are tested with two user accounts, checking that user B gets no rows back from user A's data.
 
 ## User interface
 
